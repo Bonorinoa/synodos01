@@ -47,11 +47,25 @@ export function saveArtifact(artifact: Artifact, activate = true) {
   if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('an:artifact-saved', { detail: artifact.meta.id }));
 }
 export function setActiveArtifact(id: string) { writeIndex({ ...readIndex(), active: id }); }
-export function deleteArtifact(id: string) {
-  const index = readIndex(); if (index.active === id) throw new Error('Switch to another network before deleting this one.');
+/** Permanently removes a network from this browser. Deleting the one in use needs `allowActive` and falls back to another network, or to the bundled example. */
+export function deleteArtifact(id: string, options: { allowActive?: boolean } = {}) {
+  const index = readIndex(); if (index.active === id && !options.allowActive) throw new Error('Switch to another network before deleting this one.');
   storage()?.removeItem(ARTIFACT + id);
   if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('an:artifact-deleted', { detail: id }));
-  writeIndex({ ...index, artifacts: index.artifacts.filter(m => m.id !== id) });
+  const artifacts = index.artifacts.filter(m => m.id !== id);
+  if (!artifacts.length) storage()?.removeItem(INDEX);
+  else writeIndex({ active: index.active === id ? ([...artifacts].reverse().find(m => m.id !== SEED_ID) ?? artifacts[0]!).id : index.active, artifacts });
+}
+/** Every network stored in this browser, in full, for export. */
+export function allArtifacts(): Artifact[] { return readIndex().artifacts.flatMap(m => { const a = loadArtifact(m.id); return a ? [a] : []; }); }
+/** Removes everything Synodos keeps in this browser: networks, staged uploads, settings, tour progress and privacy choices. */
+export function wipeBrowserData() {
+  let removed = 0;
+  for (const store of typeof window === 'undefined' ? [] : [window.localStorage, window.sessionStorage]) {
+    const keys: string[] = []; for (let i = 0; i < store.length; i++) { const key = store.key(i); if (key?.startsWith('an:')) keys.push(key); }
+    for (const key of keys) store.removeItem(key); removed += keys.length;
+  }
+  return removed;
 }
 
 // ---------- Temporary files ----------

@@ -10,7 +10,8 @@ Thanks for helping out. Synodos shows how people are connected, so accuracy matt
 4. **The owner reviews.** Automated checks may accept a sourced claim, but they never raise its confidence. Uploaded links stay pending.
 5. **Do not scrape Google Scholar or Academic Tree.** Use OpenAlex or the sources already permitted.
 6. **Privacy stays opt-in.** Optional features are off by default and versioned, and consents are never bundled together.
-7. **Never commit secrets.** Only publishable keys belong in the repo.
+7. **A name is not an identity.** Records are the same person only through an identical ORCID iD or OpenAlex ID, or the owner's decision. Merges must stay undoable.
+8. **Never commit secrets.** Only publishable keys belong in the repo.
 
 ## Development
 

@@ -75,12 +75,14 @@ export function ingestFindings(artifact: Artifact, parsed: ParsedFindings, fileN
   const nodes = artifact.nodes.map(n => ({ ...n }));
   const edges: EdgeRecord[] = artifact.edges.map(e => ({ ...e, evidence: { ...e.evidence } }));
   const byId = new Map(nodes.map(n => [n.id, n]));
-  const byLabel = new Map(nodes.map(n => [normalizeLabel(n.label), n]));
+  // Names a merge retired still resolve to the kept record, so an import never recreates a merged person.
+  const byLabel = new Map(nodes.flatMap(n => [...(n.aliases ?? []), n.label].map(l => [normalizeLabel(l), n] as const)));
+  const byCatalog = new Map(nodes.filter(n => n.catalog_id).map(n => [n.catalog_id!, n]));
   const rejected = new Set((artifact.rejected ?? []).map(r => r.key));
   const gateways = new Set(gatewayIds(artifact));
   const report: IngestReport = { added: 0, merged: 0, alreadyRecorded: 0, skippedRejected: 0, duplicateInFile: 0, newNodes: [], invalid: [] };
   const resolve = (ref: Finding['from']) => {
-    const found = (ref.id && byId.get(ref.id)) || byLabel.get(normalizeLabel(ref.label));
+    const found = (ref.id && byId.get(ref.id)) || byLabel.get(normalizeLabel(ref.label)) || (ref.catalog_id ? byCatalog.get(ref.catalog_id) : undefined);
     // A catalog ID is only filled from an exact OpenAlex author match, never overwritten.
     if (found) { if (ref.catalog_id && !found.catalog_id) found.catalog_id = ref.catalog_id; return found; }
     let id = ref.id && !byId.has(ref.id) ? ref.id : slugify(ref.label); let n = 2; while (byId.has(id)) id = `${slugify(ref.label)}-${n++}`;
@@ -152,7 +154,8 @@ export function collectGarbage(artifact: Artifact): { artifact: Artifact; report
   const report: CleanupReport = { orphanNodes: [], mergedEdges: 0, duplicateSources: 0 };
   const merged: EdgeRecord[] = []; const index = new Map<string, EdgeRecord>();
   for (const edge of artifact.edges) {
-    const key = `${pairKey(edge.source, edge.target, edge.evidence.basis)}|${normalizeLabel(edge.evidence.claim)}`;
+    // Links moved by a person merge are never folded together, so the merge stays undoable.
+    const key = `${pairKey(edge.source, edge.target, edge.evidence.basis)}|${normalizeLabel(edge.evidence.claim)}|${JSON.stringify(edge.evidence.merge_origin ?? '')}`;
     const copy: EdgeRecord = { ...edge, evidence: { ...edge.evidence } };
     const urls = dedupeUrls(copy.evidence.urls); const prov = copy.evidence.provenance ? dedupeProvenance(copy.evidence.provenance) : undefined;
     report.duplicateSources += copy.evidence.urls.length - urls.length + (copy.evidence.provenance?.length ?? 0) - (prov?.length ?? 0);

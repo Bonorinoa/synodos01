@@ -33,5 +33,8 @@
 - Separate product identity from artifact titles; share the mark and favicon to preserve user network names.
 - Research is authenticated direct Grok over Firecrawl text, ≤3 bounded passes. Deterministic acceptance preserves confidence; snapshots stay pending except explicit owner approval. Never infer ego links.
 - Account sync and external research require separate default-off, versioned browser opt-ins per user; research verifies explicit request consent before providers. Invite checks gate both.
-- Shared networks are opt-in per-network links read via a sign-in-only definer function into an in-memory read-only view that blocks all saves; handshakes match only identical catalog IDs and add no edges.
+- Shared networks are opt-in per-network links read via a sign-in-only definer function into an in-memory read-only view that blocks all saves; handshakes match only identical identifiers (OpenAlex ID or ORCID iD) and add no edges.
 - User-created networks seed gateways only from owner-stated contacts as user-attested links; no implicit links.
+- Identity is identifier-based: an ORCID iD is set only by the owner or from the node's existing OpenAlex record; name matches queue for review. Merges tag moved edges (`merge_origin`) and store both node records so undo is exact, newest first; never merge the ego.
+- The brief matches topics only against recorded source titles, claims and profile notes, and routes through ego gateways with the shared edge cost; no external lookups or expertise scoring.
+- Account deletion goes through the `delete_my_network_data` definer function, before any browser wipe; exports are whole artifacts.

@@ -35,9 +35,12 @@ async function push(userId: string, artifact: Artifact) {
   const { error } = await supabase.from('networks').upsert({ user_id: userId, id: artifact.meta.id, data: artifact as never, updated_at: new Date().toISOString() });
   if (error) set({ error: error.message }); else set({ syncedAt: new Date().toISOString(), error: null });
 }
-export async function deleteRemoteNetwork(id: string) {
-  const uid = state.session?.user.id; if (!uid || !['owner', 'tester'].includes(state.access)) return;
-  await supabase.from('networks').delete().eq('user_id', uid).eq('id', id);
+/** Removes the caller's saved copies (one network, or all when no id is given) with their share links. Works whatever the saving choice is. */
+export async function deleteRemoteNetwork(id?: string) {
+  if (!state.session?.user.id) return null;
+  const { data, error } = await supabase.rpc('delete_my_network_data', id ? { _network_id: id } : {});
+  if (error) throw new Error(error.message);
+  return data as { networks: number; shares: number; views: number };
 }
 
 async function onSession(session: Session | null) {
@@ -55,7 +58,7 @@ let started = false;
 export function startCloudSync() {
   if (started || typeof window === 'undefined') return; started = true;
   supabase.auth.onAuthStateChange((event, session) => { if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'INITIAL_SESSION') setTimeout(() => void onSession(session), 0); });
-  window.addEventListener('an:artifact-deleted', e => { void deleteRemoteNetwork((e as CustomEvent<string>).detail); });
+  window.addEventListener('an:artifact-deleted', e => { deleteRemoteNetwork((e as CustomEvent<string>).detail).catch(err => set({ error: err instanceof Error ? err.message : 'Could not delete the account copy.' })); });
   window.addEventListener('an:privacy-changed', () => {
     const uid = state.session?.user.id;
     if (uid && readPrivacy().cloudSync && !pulling && ['owner', 'tester'].includes(state.access)) void pullAndMerge(uid);

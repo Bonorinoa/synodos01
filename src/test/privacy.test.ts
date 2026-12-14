@@ -5,9 +5,11 @@ describe('Optional data permissions', () => {
   it('defaults to no optional permissions', () => { expect(readPrivacy()).toEqual(PRIVATE_DEFAULTS); });
   it('persists independent choices without bundling acknowledgment', () => {
     savePrivacy({ ...PRIVATE_DEFAULTS, termsRead: true });
-    expect(readPrivacy()).toEqual({ cloudSync: false, research: false, termsRead: true });
+    expect(readPrivacy()).toEqual({ cloudSync: false, research: false, identity: false, termsRead: true });
     savePrivacy({ ...PRIVATE_DEFAULTS, research: true });
-    expect(readPrivacy().cloudSync).toBe(false); expect(readPrivacy().research).toBe(true);
+    expect(readPrivacy().cloudSync).toBe(false); expect(readPrivacy().research).toBe(true); expect(readPrivacy().identity).toBe(false);
+    savePrivacy({ ...PRIVATE_DEFAULTS, identity: true });
+    expect(readPrivacy().identity).toBe(true); expect(readPrivacy().research).toBe(false);
   });
   it('does not transfer permission between accounts', () => {
     setPrivacyScope('owner'); savePrivacy({ ...PRIVATE_DEFAULTS, cloudSync: true });

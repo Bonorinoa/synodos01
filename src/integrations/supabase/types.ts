@@ -135,6 +135,7 @@ export type Database = {
     }
     Functions: {
       claim_access: { Args: Record<PropertyKey, never>; Returns: string }
+      delete_my_network_data: { Args: { _network_id?: string }; Returns: Json }
       get_shared_network: { Args: { _token: string }; Returns: Json }
       has_access: { Args: { _user_id: string }; Returns: boolean }
       has_role: {

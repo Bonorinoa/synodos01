@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 export const PRIVACY_VERSION = '2026-10-09';
-export type PrivacyChoices = { cloudSync: boolean; research: boolean; termsRead: boolean };
-export const PRIVATE_DEFAULTS: PrivacyChoices = { cloudSync: false, research: false, termsRead: false };
+export type PrivacyChoices = { cloudSync: boolean; research: boolean; identity: boolean; termsRead: boolean };
+export const PRIVATE_DEFAULTS: PrivacyChoices = { cloudSync: false, research: false, identity: false, termsRead: false };
 let scope = 'browser';
 const key = () => `an:privacy:${scope}`;
 export function readPrivacy(): PrivacyChoices {
@@ -9,7 +9,7 @@ export function readPrivacy(): PrivacyChoices {
   try {
     const saved = JSON.parse(localStorage.getItem(key()) ?? 'null');
     if (saved?.version !== PRIVACY_VERSION) return { ...PRIVATE_DEFAULTS };
-    return { cloudSync: saved.cloudSync === true, research: saved.research === true, termsRead: saved.termsRead === true };
+    return { cloudSync: saved.cloudSync === true, research: saved.research === true, identity: saved.identity === true, termsRead: saved.termsRead === true };
   } catch { return { ...PRIVATE_DEFAULTS }; }
 }
 export function setPrivacyScope(userId?: string) { scope = userId ?? 'browser'; window.dispatchEvent(new Event('an:privacy-changed')); }

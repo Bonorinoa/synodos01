@@ -21,3 +21,6 @@ export function applyCircleApproval(artifact: Artifact): Artifact {
   const { artifact: accepted, accepted: count } = acceptCheckedResearch(result.artifact, circle.findings.filter(f => passesAutomaticChecks(f as Finding)) as Finding[]);
   return count || result.artifact.edges.length !== artifact.edges.length ? accepted : artifact;
 }
+
+/** Every approval the owner gave in chat, applied in order; returns the same object when nothing changes. */
+export const withApprovals = (artifact: Artifact) => applyCircleApproval(applyFernandoApproval(artifact));

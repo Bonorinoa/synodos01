@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowDownToLine, Check, Copy, FileUp, Plus, ShieldQuestion, Sparkle, Trash2, X } from 'lucide-react';
+import { Check, Copy, FileUp, Plus, ShieldQuestion, Sparkle, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { activeArtifact } from '@/lib/network';
 import { artifactFromUpload, collectGarbage, createArtifact, csvColumns, findingsTemplate, ingestFindings, parseFindings, reviewEdge, type IngestReport } from '@/lib/ingest';
@@ -13,6 +13,8 @@ import type { Artifact } from '@/lib/schema';
 import fernandoFindings from '@/data/fernando-findings.json';
 import { PrivacyChoices } from '@/components/privacy-choices';
 import { readPrivacy, usePrivacy } from '@/lib/privacy';
+import { DataControls } from '@/components/data-controls';
+import { networksFromBundle } from '@/lib/data-export';
 
 const reload = () => window.location.reload();
 const nodeLabel = (id: string) => activeArtifact.nodes.find(n => n.id === id)?.label ?? '';
@@ -62,7 +64,13 @@ export function WorkspacePanel({ onClose, onSelect }: { onClose: () => void; onS
     }
     finally { setResearching(false); }
   });
-  const onNetwork = (file: File) => guard(async () => { saveArtifact(artifactFromUpload(await readFile(file), file.name)); reload(); })();
+  const onNetwork = (file: File) => guard(async () => {
+    const text = await readFile(file); const bundled = networksFromBundle(JSON.parse(text));
+    // A full export restores every network it holds, each as a new uploaded copy.
+    if (bundled) { if (!bundled.length) throw new Error('This export file has no networks.'); for (const network of bundled) saveArtifact(artifactFromUpload(JSON.stringify(network), `${network.meta.title}.json`)); }
+    else saveArtifact(artifactFromUpload(text, file.name));
+    reload();
+  })();
   const commit = guard(() => { if (!staged) return; saveArtifact(staged.preview.artifact); discardStaged(staged.upload.id); setStaged(null); });
   const review = (i: number, decision: 'reviewed' | 'rejected') => guard(() => { saveArtifact(reviewEdge(activeArtifact, i, decision)); })();
   const runCleanup = guard(() => {
@@ -90,7 +98,6 @@ export function WorkspacePanel({ onClose, onSelect }: { onClose: () => void; onS
       </form> : <div className="workspace-actions">
         <Button variant="outline" size="sm" onClick={() => setCreating(true)}><Plus size={13} />New network</Button>
         <label className="file-button"><FileUp size={13} />Upload network<input type="file" accept=".json,application/json" onChange={e => { const f = e.target.files?.[0]; if (f) onNetwork(f); e.target.value = ''; }} /></label>
-        <Button variant="ghost" size="sm" onClick={() => exportArtifact()}><ArrowDownToLine size={13} />Download this network</Button>
       </div>}
     </section>
 
@@ -144,6 +151,8 @@ export function WorkspacePanel({ onClose, onSelect }: { onClose: () => void; onS
         <div><Button size="sm" variant="secondary" onClick={() => review(i, 'reviewed')}><Check size={12} />Approve</Button><Button size="sm" variant="ghost" onClick={() => review(i, 'rejected')}><X size={12} />Reject</Button></div>
       </li>)}</ul>}
     </section>
+
+    <DataControls />
 
     <section><h3>Clean up</h3>
       <p className="blurb">Ready to remove: {cleanupPreview.orphanNodes.length} unlinked records, {cleanupPreview.mergedEdges} duplicate links, {cleanupPreview.duplicateSources} repeated sources, {cleanupPreview.temp.staged + cleanupPreview.temp.detachedNetworks} temporary files. You, your destinations, and rejected-link memory are kept.</p>

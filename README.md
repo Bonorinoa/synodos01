@@ -15,7 +15,10 @@ Live app: https://synodos01.lovable.app
 - **Research** (invited testers only): bounded 1–3 hop searches using OpenAlex, Firecrawl and Grok. Deterministic rules decide what gets accepted.
 - **Your own network**: a wizard that builds a network around you from contacts you name.
 - **Sharing**: read-only share links. "Handshake" badges mark people two networks have in common, matched only by identical catalog IDs.
-- **Privacy**: account saving and external research are optional and off by default.
+- **Collaborator brief** (`/brief`): name a topic and see who in the network has recorded work on it, with the source behind each mention and the recorded routes to them. It searches recorded evidence only.
+- **People & identities** (`/identity`): ORCID iDs for people, a review queue for uncertain name matches and possible duplicates, and merges that can be undone.
+- **Export & delete**: complete JSON exports and an evidence CSV that keep every source, date and review decision; permanent deletion of one network or of everything.
+- **Privacy**: account saving, external research and identity lookups are optional and off by default.
 
 ## Getting started
 
@@ -46,7 +49,7 @@ The browser client reads `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` an
 
 ```text
 src/
-  routes/        TanStack Start file routes (/, /people, /shared/$token)
+  routes/        TanStack Start file routes (/, /people, /brief, /identity, /shared/$token)
   components/    Canvas, inspector, guides, command panel, wizards
   lib/           Graph logic (network.ts), ingestion, research, sync, privacy
   data/          Seed network and recorded research findings

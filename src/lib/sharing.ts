@@ -19,16 +19,17 @@ export function recordedHops(artifact: Artifact) {
   return depth;
 }
 
-/** Same person in both networks only when both records carry the identical catalog ID. Names never match. */
+/** Same person in both networks only when both records carry an identical identifier (OpenAlex ID or ORCID iD). Names never match. */
+const identifiers = (n: Artifact['nodes'][number]) => [n.catalog_id, n.orcid ? `orcid:${n.orcid}` : undefined].filter((v): v is string => !!v);
 export function findHandshakes(shared: Artifact, own: Artifact): Handshake[] {
-  const ownByCatalog = new Map(own.nodes.filter(n => n.catalog_id).map(n => [n.catalog_id!, n]));
+  const ownByKey = new Map(own.nodes.flatMap(n => identifiers(n).map(k => [k, n] as const)));
   const sh = recordedHops(shared), oh = recordedHops(own);
   return shared.nodes.flatMap(n => {
-    const mine = n.catalog_id ? ownByCatalog.get(n.catalog_id) : undefined;
-    return mine ? [{ catalogId: n.catalog_id!, sharedId: n.id, ownId: mine.id, label: n.label, sharedHops: sh.get(n.id) ?? null, ownHops: oh.get(mine.id) ?? null }] : [];
+    const key = identifiers(n).find(k => ownByKey.has(k)); const mine = key ? ownByKey.get(key) : undefined;
+    return key && mine ? [{ catalogId: key, sharedId: n.id, ownId: mine.id, label: n.label, sharedHops: sh.get(n.id) ?? null, ownHops: oh.get(mine.id) ?? null }] : [];
   }).sort((a, b) => ((a.sharedHops ?? 99) + (a.ownHops ?? 99)) - ((b.sharedHops ?? 99) + (b.ownHops ?? 99)));
 }
-export const catalogCoverage = (a: Artifact) => ({ withId: a.nodes.filter(n => n.kind === 'person' && n.catalog_id).length, people: a.nodes.filter(n => n.kind === 'person').length });
+export const catalogCoverage = (a: Artifact) => ({ withId: a.nodes.filter(n => n.kind === 'person' && identifiers(n).length > 0).length, people: a.nodes.filter(n => n.kind === 'person').length });
 
 /** Ids of shared-network nodes that are handshakes; the canvas reads this to draw the badge. */
 export let handshakeIds = new Set<string>();

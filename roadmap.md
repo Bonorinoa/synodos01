@@ -71,3 +71,8 @@
 - [x] Verify phone and desktop Path/Lineage, command panel and settings; refine radial spacing, phone columns and lock positions. Deep phone branches remain scroll/pan exploration rather than shrinking labels.
 - [x] Update tutorial-inspired identity and favicon; app identity remains separate from user artifact titles.
 - [x] Use Synodos, a one-word Greek name evoking gathering and journeying together.
+- [x] Collaborator brief (/brief): topic matches from recorded evidence only, with sources and gateway routes; Markdown download.
+- [x] Export & delete in Your data: full JSON exports, evidence CSV, permanent deletion of one network or everything (browser and account).
+- [x] ORCID identity (/identity): manual and looked-up iDs, review queue for name matches and duplicates, reversible merges.
+- [ ] Check the signed-in ORCID lookup and account deletion in the app with a real account — needs the owner signed in.
+

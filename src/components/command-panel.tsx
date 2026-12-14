@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { BookOpen, UserPlus, Compass, Database, ListTree, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react';
+import { Link } from '@tanstack/react-router';
+import { BookOpen, Fingerprint, Handshake, UserPlus, Compass, Database, ListTree, Search, SlidersHorizontal, Sparkles, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AccountCard } from '@/components/account-card';
 import { ShareCard } from '@/components/share-card';
@@ -41,6 +42,8 @@ export function CommandPanel(p: Props) {
         <button onClick={go(p.onTour)}><Compass size={16} /><strong>Take the tour</strong><small>A two-minute walkthrough</small></button>
         <button onClick={go(p.onDocs)}><BookOpen size={16} /><strong>How it works</strong><small>Methods, sources, hop rules</small></button>
         <button onClick={go(p.onCreate)}><UserPlus size={16} /><strong>Start my own network</strong><small>Centred on you, from your first contacts</small></button>
+        <Link to="/brief"><Handshake size={16} /><strong>Collaborator brief</strong><small>Who works on a topic, with sources and routes</small></Link>
+        <Link to="/identity"><Fingerprint size={16} /><strong>People &amp; identities</strong><small>ORCID iDs, review queue, merges</small></Link>
         <a href="/people"><ListTree size={16} /><strong>People summary</strong><small>Everyone, their hop and co-authors</small></a>
       </div>
       <AccountCard />
