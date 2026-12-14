@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.18"
+    PostgrestVersion: "17.1"
   }
   public: {
     Tables: {
@@ -21,6 +21,7 @@ export type Database = {
           viewed_at: string
           viewer_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           share_id: string
@@ -52,6 +53,7 @@ export type Database = {
           owner_id: string
           token: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -72,19 +74,20 @@ export type Database = {
       }
       networks: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           id: string
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          data: Json
+          data: NonNullable<Json>
           id: string
           updated_at?: string
           user_id: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           updated_at?: string
           user_id?: string
@@ -96,6 +99,7 @@ export type Database = {
           created_at: string
           email: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -112,6 +116,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -129,7 +134,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      claim_access: { Args: never; Returns: string }
+      claim_access: { Args: Record<PropertyKey, never>; Returns: string }
       get_shared_network: { Args: { _token: string }; Returns: Json }
       has_access: { Args: { _user_id: string }; Returns: boolean }
       has_role: {
